@@ -5,23 +5,23 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_APP_KEY,
     CONF_AREA_ID,
     CONF_AUTO_OFF,
-    CONF_BRIGHTNESS,
     CONF_CLIENT_KEY,
     CONF_SYNC_BARS,
     CONF_TURN_OFF,
     DEFAULT_AUTO_OFF,
-    DEFAULT_BRIGHTNESS,
     DEFAULT_SYNC_BARS,
     DEFAULT_TURN_OFF,
+    DOMAIN,
 )
 from .fireplace import Fireplace
 
-PLATFORMS = [Platform.SWITCH]
+PLATFORMS = [Platform.LIGHT, Platform.NUMBER]
 
 type FireplaceConfigEntry = ConfigEntry[Fireplace]
 
@@ -29,7 +29,6 @@ type FireplaceConfigEntry = ConfigEntry[Fireplace]
 def options_with_defaults(entry: ConfigEntry) -> dict:
     """Entry options, filled in with defaults."""
     return {
-        CONF_BRIGHTNESS: DEFAULT_BRIGHTNESS,
         CONF_SYNC_BARS: DEFAULT_SYNC_BARS,
         CONF_TURN_OFF: DEFAULT_TURN_OFF,
         CONF_AUTO_OFF: DEFAULT_AUTO_OFF,
@@ -39,6 +38,11 @@ def options_with_defaults(entry: ConfigEntry) -> dict:
 
 async def async_setup_entry(hass: HomeAssistant, entry: FireplaceConfigEntry) -> bool:
     """Set up a fireplace from a config entry."""
+    # Version 1.0 had a switch; the light replaces it
+    registry = er.async_get(hass)
+    if old := registry.async_get_entity_id("switch", DOMAIN, entry.data[CONF_AREA_ID]):
+        registry.async_remove(old)
+
     entry.runtime_data = Fireplace(
         hass,
         entry.data[CONF_HOST],

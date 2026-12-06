@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_call_later
 
 from . import bridge
 from .const import FRAME_RATE, WATCHDOG_SECONDS
-from .flame import Flame
+from .flame import Flame, base_colour
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -40,7 +40,11 @@ class Fireplace:
         self.app_key = app_key
         self.client_key = client_key
         self.area_id = area_id
-        self.brightness = max(10, min(250, int(options["brightness"]))) / 100
+        # The look; changed live by the light and crackle entities
+        self.brightness = 180  # 0-255, as Home Assistant lights use
+        self.rgb: tuple[int, int, int] = (255, 158, 82)
+        self.crackle = 50  # 0-100
+        self._base = base_colour(self.rgb)
         self.sync_bars = bool(options["sync_bars"])
         self.turn_off_when_stopped = bool(options["turn_off_when_stopped"])
         self.auto_off_minutes = int(options["auto_off_minutes"])
@@ -71,6 +75,23 @@ class Fireplace:
             update()
 
     # ---- public ----
+
+    @callback
+    def set_look(
+        self,
+        brightness: int | None = None,
+        rgb: tuple[int, int, int] | None = None,
+        crackle: float | None = None,
+    ) -> None:
+        """Change brightness, colour or crackle; a burning fire picks it up at once."""
+        if brightness is not None:
+            self.brightness = max(1, min(255, int(brightness)))
+        if rgb is not None:
+            self.rgb = tuple(int(c) for c in rgb)  # type: ignore[assignment]
+            self._base = base_colour(self.rgb)
+        if crackle is not None:
+            self.crackle = max(0.0, min(100.0, float(crackle)))
+        self._notify()
 
     async def start(self) -> None:
         """Light the fire."""
@@ -184,9 +205,12 @@ class Fireplace:
         loop = asyncio.get_running_loop()
         next_tick = loop.time()
         while True:
+            brightness = self.brightness / 255
+            crackle = self.crackle / 100
+            base = self._base
             for flame in flames:
                 for _ in range(steps_per_frame):
-                    flame.step(self.brightness)
+                    flame.step(brightness, crackle, base)
             commands = []
             for i, channel in enumerate(channels):
                 r, g, b = flames[0 if self.sync_bars else i].colour

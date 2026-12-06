@@ -24,9 +24,21 @@ In the Hue app, go to **Settings > Entertainment areas** and create an area
 5. Enter your bridge's IP address, press the link button on the bridge when
    asked, and pick your entertainment area.
 
-You get a switch named after the entertainment area (for example
-`switch.fireplace`) that you can use on dashboards, in automations and with
-voice assistants.
+## Controls
+
+Each fireplace shows up as a device with two controls you can put on any
+dashboard:
+
+| Control | What it does |
+|---|---|
+| **Fire** (`light.fireplace`) | On/off, a brightness slider and a colour wheel, like any colour light. Changes apply while the fire is burning |
+| **Crackle** (`number.fireplace_crackle`) | 0 = a steady glow, 50 = a natural flicker, 100 = a wild, crackling fire |
+
+Brightness, colour and crackle are remembered across restarts. The fire itself
+stays off after a restart until you turn it on.
+
+Because the fire is a light, automations can set it the same way, for example
+`light.turn_on` with `rgb_color: [255, 60, 20]` and `brightness: 200`.
 
 ## Settings
 
@@ -34,7 +46,6 @@ Open the integration and click **Configure**:
 
 | Setting | What it does |
 |---|---|
-| Brightness | 100% is a low ember glow. Try 150 to 200% for a brighter fire |
 | Same flame on every light | Off lets each light flicker on its own |
 | Turn the lights off when the fire stops | Off leaves them on at their normal colour |
 | Turn the fire off after | Auto-off timer in minutes; 0 means never |
@@ -43,9 +54,11 @@ Open the integration and click **Configure**:
 
 - **One stream per bridge.** A Hue bridge runs one entertainment stream at a
   time. If a Hue Sync Box or the Hue Sync app is streaming, the fire won't
-  start. If one of them starts while the fire is burning, the fire switch turns
-  itself off within about 10 seconds, and the reason appears in the switch's
+  start. If one of them starts while the fire is burning, the fire turns itself
+  off within about 10 seconds, and the reason appears in the light's
   `last_error` attribute.
+- **Upgrading from 1.0:** the `switch.fireplace` switch is replaced by
+  `light.fireplace`. Update any automations or dashboards that used the switch.
 - To set up a second fireplace, add the integration again and pick another area.
 
 ## Credits

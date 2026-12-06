@@ -18,12 +18,10 @@ from .const import (
     CONF_AREA_ID,
     CONF_AREA_NAME,
     CONF_AUTO_OFF,
-    CONF_BRIGHTNESS,
     CONF_CLIENT_KEY,
     CONF_SYNC_BARS,
     CONF_TURN_OFF,
     DEFAULT_AUTO_OFF,
-    DEFAULT_BRIGHTNESS,
     DEFAULT_SYNC_BARS,
     DEFAULT_TURN_OFF,
     DOMAIN,
@@ -46,7 +44,7 @@ class HueFireplaceConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        """Options: brightness, sync, auto-off."""
+        """Options: sync, lights off, auto-off."""
         return HueFireplaceOptionsFlow()
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -144,16 +142,12 @@ class HueFireplaceOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the options form."""
         if user_input is not None:
-            user_input[CONF_BRIGHTNESS] = int(user_input[CONF_BRIGHTNESS])
             user_input[CONF_AUTO_OFF] = int(user_input[CONF_AUTO_OFF])
             return self.async_create_entry(data=user_input)
 
         o = self.config_entry.options
         schema = vol.Schema(
             {
-                vol.Required(CONF_BRIGHTNESS, default=o.get(CONF_BRIGHTNESS, DEFAULT_BRIGHTNESS)): selector.NumberSelector(
-                    selector.NumberSelectorConfig(min=10, max=250, step=10, unit_of_measurement="%", mode=selector.NumberSelectorMode.SLIDER)
-                ),
                 vol.Required(CONF_SYNC_BARS, default=o.get(CONF_SYNC_BARS, DEFAULT_SYNC_BARS)): bool,
                 vol.Required(CONF_TURN_OFF, default=o.get(CONF_TURN_OFF, DEFAULT_TURN_OFF)): bool,
                 vol.Required(CONF_AUTO_OFF, default=o.get(CONF_AUTO_OFF, DEFAULT_AUTO_OFF)): selector.NumberSelector(

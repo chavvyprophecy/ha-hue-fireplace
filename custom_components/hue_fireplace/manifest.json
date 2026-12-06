@@ -1,12 +1,16 @@
 {
   "domain": "hue_fireplace",
   "name": "Hue Fireplace",
-  "codeowners": ["@chavvyprophecy"],
+  "codeowners": [
+    "@chavvyprophecy"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/chavvyprophecy/ha-hue-fireplace",
   "integration_type": "device",
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/chavvyprophecy/ha-hue-fireplace/issues",
-  "requirements": ["hue-entertainment==0.6.1"],
-  "version": "1.0.0"
+  "requirements": [
+    "hue-entertainment==0.6.1"
+  ],
+  "version": "1.1.0"
 }

@@ -11,12 +11,10 @@ CONF_CLIENT_KEY: Final = "client_key"
 CONF_AREA_ID: Final = "area_id"
 CONF_AREA_NAME: Final = "area_name"
 
-CONF_BRIGHTNESS: Final = "brightness"
 CONF_SYNC_BARS: Final = "sync_bars"
 CONF_TURN_OFF: Final = "turn_off_when_stopped"
 CONF_AUTO_OFF: Final = "auto_off_minutes"
 
-DEFAULT_BRIGHTNESS: Final = 100
 DEFAULT_SYNC_BARS: Final = False
 DEFAULT_TURN_OFF: Final = True
 DEFAULT_AUTO_OFF: Final = 0

@@ -4,7 +4,9 @@
       "user": {
         "title": "Hue bridge",
         "description": "Enter the IP address of your Hue bridge. You can find it in the Hue app under Settings > My Hue system.",
-        "data": { "host": "Bridge IP address" }
+        "data": {
+          "host": "Bridge IP address"
+        }
       },
       "link": {
         "title": "Press the link button",
@@ -13,7 +15,9 @@
       "area": {
         "title": "Choose the fireplace lights",
         "description": "Pick the entertainment area that holds your Play bars. To make one, open the Hue app and go to Settings > Entertainment areas.",
-        "data": { "area_id": "Entertainment area" }
+        "data": {
+          "area_id": "Entertainment area"
+        }
       }
     },
     "error": {
@@ -30,16 +34,22 @@
       "init": {
         "title": "Fireplace settings",
         "data": {
-          "brightness": "Brightness",
           "sync_bars": "Same flame on every light",
           "turn_off_when_stopped": "Turn the lights off when the fire stops",
           "auto_off_minutes": "Turn the fire off after (minutes, 0 = never)"
         },
         "data_description": {
-          "brightness": "100% is a low ember glow. Try 150 to 200% for a brighter fire.",
           "sync_bars": "Off lets each light flicker on its own, which looks more natural.",
           "turn_off_when_stopped": "Off leaves the lights on at their normal colour."
-        }
+        },
+        "description": "Brightness, colour and crackle are on the fireplace's own controls."
+      }
+    }
+  },
+  "entity": {
+    "number": {
+      "crackle": {
+        "name": "Crackle"
       }
     }
   }

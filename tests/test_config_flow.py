@@ -86,9 +86,13 @@ async def test_options_flow(hass):
     r = await hass.config_entries.options.async_init(entry.entry_id)
     assert r["step_id"] == "init"
     r = await hass.config_entries.options.async_configure(
-        r["flow_id"], {"brightness": 180.0, "sync_bars": True, "turn_off_when_stopped": False, "auto_off_minutes": 90.0})
+        r["flow_id"], {"sync_bars": True, "turn_off_when_stopped": False, "auto_off_minutes": 90.0})
     assert r["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert entry.options == {"brightness": 180, "sync_bars": True, "turn_off_when_stopped": False, "auto_off_minutes": 90}
+    assert entry.options == {"sync_bars": True, "turn_off_when_stopped": False, "auto_off_minutes": 90}
     fire = entry.runtime_data  # reloaded with the new options
-    assert fire.brightness == 1.8 and fire.sync_bars and fire.auto_off_minutes == 90
+    assert fire.sync_bars and fire.auto_off_minutes == 90 and not fire.turn_off_when_stopped
+    # Entities exist; the old 1.0 switch does not
+    assert hass.states.get("light.fireplace") is not None
+    assert hass.states.get("number.fireplace_crackle").state == "50.0"
+    assert hass.states.get("switch.fireplace") is None
