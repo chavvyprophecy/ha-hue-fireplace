@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_call_later
 
 from . import bridge
 from .const import FRAME_RATE, WATCHDOG_SECONDS
-from .flame import Flame, base_colour
+from .flame import DEFAULT_COLOUR, Flame, base_colour
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ class Fireplace:
         self.area_id = area_id
         # The look; changed live by the light and crackle entities
         self.brightness = 180  # 0-255, as Home Assistant lights use
-        self.rgb: tuple[int, int, int] = (255, 158, 82)
+        self.rgb: tuple[int, int, int] = DEFAULT_COLOUR
         self.crackle = 50  # 0-100
         self._base = base_colour(self.rgb)
         self.sync_bars = bool(options["sync_bars"])
@@ -61,11 +61,11 @@ class Fireplace:
         self._lock = asyncio.Lock()
         self._listeners: list[Callable[[], None]] = []
 
-    # ---- state listeners (the switch entity) ----
+    # ---- state listeners (the light and crackle entities) ----
 
     @callback
     def add_listener(self, update: Callable[[], None]) -> Callable[[], None]:
-        """Call update() whenever the fire turns on or off."""
+        """Call update() whenever the fire turns on or off or its look changes."""
         self._listeners.append(update)
         return lambda: self._listeners.remove(update)
 
@@ -150,7 +150,11 @@ class Fireplace:
                 streamer.connect, self.host, self.app_key, self.client_key, self.area_id
             )
         except Exception as err:
-            await self._api.stop_entertainment(self.area_id)
+            # Don't let a failed clean-up hide the reason the stream didn't open
+            try:
+                await self._api.stop_entertainment(self.area_id)
+            except Exception:
+                _LOGGER.debug("Could not stop the entertainment area after a failed connect", exc_info=True)
             raise HomeAssistantError(f"Could not open the stream to the bridge: {err}") from err
 
         self._streamer = streamer
@@ -215,7 +219,15 @@ class Fireplace:
             for i, channel in enumerate(channels):
                 r, g, b = flames[0 if self.sync_bars else i].colour
                 commands.append(LightColorCommand(channel_id=channel, red=r * 257, green=g * 257, blue=b * 257))
-            streamer.send_colors(commands)
+            try:
+                streamer.send_colors(commands)
+            except Exception as err:
+                # Without this the task would die quietly and leave the fire "on" but frozen
+                _LOGGER.debug("Sending frames failed", exc_info=True)
+                await self._stopped_on_its_own(
+                    streamer, f"Sending to the bridge failed: {err}", taken_over=False
+                )
+                return
             next_tick += interval
             await asyncio.sleep(max(0, next_tick - loop.time()))
 
@@ -241,13 +253,21 @@ class Fireplace:
                     if status != "active" or rid != baseline:
                         reason = "Another app (such as a Hue Sync Box) took over the stream."
             if reason:
-                _LOGGER.warning("Fireplace stopped: %s", reason)
-                self.last_error = reason
-                async with self._lock:
-                    if self._streamer is streamer:
-                        await self._stop_locked(taken_over=True)
-                self._notify()
+                await self._stopped_on_its_own(streamer, reason, taken_over=True)
                 return
+
+    async def _stopped_on_its_own(self, streamer: HueDtlsStreamer, reason: str, *, taken_over: bool) -> None:
+        """Put the fire out from inside a background task and record why."""
+        _LOGGER.warning("Fireplace stopped: %s", reason)
+        self.last_error = reason
+        async with self._lock:
+            # The fire may already have been stopped, or restarted with a new stream
+            if self._streamer is streamer:
+                try:
+                    await self._stop_locked(taken_over=taken_over)
+                except Exception:
+                    _LOGGER.warning("Could not tidy up after the fire stopped", exc_info=True)
+        self._notify()
 
     @callback
     def _auto_off(self, _now: Any) -> None:

@@ -1,6 +1,7 @@
 """End-to-end test against a fake bridge on 127.0.0.1 (HTTPS :443 + DTLS :2100).
 
 Skipped unless HUE_FAKE_BRIDGE=1; the fake bridge is started outside pytest.
+Set HUE_FAKE_BRIDGE_DTLS_OUT to the file the fake DTLS server writes what it receives to.
 """
 
 import asyncio
@@ -16,11 +17,14 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.hue_fireplace.const import DOMAIN
 
 pytestmark = [
-    pytest.mark.skipif(os.environ.get("HUE_FAKE_BRIDGE") != "1", reason="needs fake bridge"),
+    pytest.mark.skipif(
+        os.environ.get("HUE_FAKE_BRIDGE") != "1" or not os.environ.get("HUE_FAKE_BRIDGE_DTLS_OUT"),
+        reason="needs fake bridge (HUE_FAKE_BRIDGE=1 and HUE_FAKE_BRIDGE_DTLS_OUT)",
+    ),
     pytest.mark.enable_socket,
 ]
 ID = "12345678-1234-1234-1234-123456789abc"
-DTLS_OUT = "/home/claude/test/dtls2.out"
+DTLS_OUT = os.environ.get("HUE_FAKE_BRIDGE_DTLS_OUT", "")
 
 
 def _frames(path, start):
