@@ -34,8 +34,15 @@ dashboard:
 | **Fire** (`light.fireplace`) | On/off, a brightness slider and a colour wheel, like any colour light. Changes apply while the fire is burning |
 | **Crackle** (`number.fireplace_crackle`) | 0 = a steady glow, 50 = a natural flicker, 100 = a wild, crackling fire |
 
-Brightness, colour and crackle are remembered across restarts. The fire itself
-stays off after a restart until you turn it on.
+Brightness, colour and crackle are remembered across restarts. If the fire was
+burning when Home Assistant stopped, it lights again when Home Assistant comes
+back.
+
+**The fire stays on until you turn it off.** If the connection to the bridge
+drops, the bridge reboots, or a bar gets switched off, the light stays on in
+Home Assistant and the fire comes back by itself. It retries after 5, 10, 20
+and 30 seconds, then once a minute. While it's retrying, the light's
+`streaming` attribute is `false` and `last_error` says why.
 
 Because the fire is a light, automations can set it the same way, for example
 `light.turn_on` with `rgb_color: [255, 60, 20]` and `brightness: 200`.
@@ -47,16 +54,16 @@ Open the integration and click **Configure**:
 | Setting | What it does |
 |---|---|
 | Same flame on every light | Off lets each light flicker on its own |
-| Turn the lights off when the fire stops | Off leaves them on at their normal colour |
+| Turn the lights off when the fire stops | When you turn the fire off. Off leaves them on at their normal colour |
 | Turn the fire off after | Auto-off timer in minutes; 0 means never |
 
 ## Things to know
 
 - **One stream per bridge.** A Hue bridge runs one entertainment stream at a
   time. If a Hue Sync Box or the Hue Sync app is streaming, the fire won't
-  start. If one of them starts while the fire is burning, the fire turns itself
-  off within about 10 seconds, and the reason appears in the light's
-  `last_error` attribute.
+  start. If one of them starts while the fire is burning, the fire steps aside
+  within about 10 seconds and waits, and it comes back by itself once the other
+  app stops. It never takes the stream away from another app.
 - **Upgrading from 1.0:** the `switch.fireplace` switch is replaced by
   `light.fireplace`. Update any automations or dashboards that used the switch.
 - To set up a second fireplace, add the integration again and pick another area.

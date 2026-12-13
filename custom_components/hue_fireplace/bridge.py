@@ -59,3 +59,14 @@ def area_status(area: dict[str, Any]) -> tuple[str, str]:
 async def set_light(session: aiohttp.ClientSession, host: str, app_key: str, light_id: str, on: bool) -> None:
     """Switch one light on or off."""
     await _request(session, host, app_key, "PUT", f"/clip/v2/resource/light/{light_id}", {"on": {"on": on}})
+
+
+async def lights_off(session: aiohttp.ClientSession, host: str, app_key: str, light_ids: list[str]) -> list[str]:
+    """Which of these lights are switched off right now."""
+    res = await _request(session, host, app_key, "GET", "/clip/v2/resource/light")
+    wanted = set(light_ids)
+    return [
+        light["id"]
+        for light in (res.get("data") or [] if isinstance(res, dict) else [])
+        if light.get("id") in wanted and not light.get("on", {}).get("on", True)
+    ]
