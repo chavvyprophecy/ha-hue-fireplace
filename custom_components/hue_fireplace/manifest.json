@@ -12,5 +12,5 @@
   "requirements": [
     "hue-entertainment==0.6.1"
   ],
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
