@@ -24,3 +24,6 @@ DEFAULT_AUTO_OFF: Final = 0
 FRAME_RATE: Final = 25
 # How often to check that our stream is still the active one
 WATCHDOG_SECONDS: Final = 10
+# After the stream is lost, wait this long between tries to bring it back.
+# The last value repeats until the fire is back or someone turns it off.
+RETRY_SECONDS: Final = (5, 10, 20, 30, 60)

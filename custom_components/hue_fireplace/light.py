@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_RGB_COLOR, ColorMode, LightEntity
+from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -35,7 +36,7 @@ class FireplaceLight(FireplaceEntity, LightEntity, RestoreEntity):
         super().__init__(entry, None)
 
     async def async_added_to_hass(self) -> None:
-        """Bring back the last brightness and colour after a restart."""
+        """Bring back the last brightness, colour and on/off state after a restart."""
         await super().async_added_to_hass()
         last = await self.async_get_last_state()
         if last is not None:
@@ -46,6 +47,9 @@ class FireplaceLight(FireplaceEntity, LightEntity, RestoreEntity):
                 brightness=bri,
                 rgb=tuple(rgb) if rgb else None,
             )
+            # If the fire was burning when Home Assistant stopped, light it again
+            if last.state == STATE_ON:
+                self._fire.resume()
 
     @property
     def is_on(self) -> bool:
@@ -64,8 +68,12 @@ class FireplaceLight(FireplaceEntity, LightEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Why the fire last stopped on its own, if it did."""
-        return {"last_error": self._fire.last_error, "fire_brightness": self._fire.brightness}
+        """Whether frames are flowing, and why the stream last dropped, if it did."""
+        return {
+            "streaming": self._fire.streaming,
+            "last_error": self._fire.last_error,
+            "fire_brightness": self._fire.brightness,
+        }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Light the fire, or change its brightness or colour."""
