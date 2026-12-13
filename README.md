@@ -66,6 +66,9 @@ Open the integration and click **Configure**:
   app stops. It never takes the stream away from another app.
 - **Upgrading from 1.0:** the `switch.fireplace` switch is replaced by
   `light.fireplace`. Update any automations or dashboards that used the switch.
+- **Icon:** the integration ships its own flame icon in `brand/`. Home
+  Assistant 2026.3 and later shows it on the Integrations page; older versions
+  show a placeholder.
 - To set up a second fireplace, add the integration again and pick another area.
 
 ## Credits
